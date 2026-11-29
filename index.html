@@ -391,8 +391,8 @@
       tomorrow.setDate(tomorrow.getDate() + 1);
       document.getElementById('dateInput').value = tomorrow.toISOString().slice(0, 10);
       document.getElementById('timeInput').value = '19:00';
-      document.getElementById('placeInput').value = 'Кафе «Розовый сад»';
-      document.getElementById('addressInput').value = 'ул. Пушкина, 12, Москва';
+      document.getElementById('placeInput').value = '';
+      document.getElementById('addressInput').value = '';
       document.getElementById('messageInput').value = '';
       setTimeout(() => document.getElementById('dateInput').focus(), 200);
     });
