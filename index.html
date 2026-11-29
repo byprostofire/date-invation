@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff1f5">
+  <title>Маленькое приглашение ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #e89aaa;
+      --deep: #a94f68;
+      --ink: #694752;
+      --cream: #fffaf8;
+      --blush: #fff0f3;
+      --line: #f2d8df;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      color: var(--ink); font-family: Manrope, sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 12%, rgba(255,207,219,.65), transparent 34%),
+        radial-gradient(ellipse at 92% 82%, rgba(248,218,225,.7), transparent 34%),
+        linear-gradient(135deg, #fff8f7, #fff0f4 52%, #fff9f6);
+    }
+    .grain { position: fixed; inset: 0; pointer-events: none; opacity: .12; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"); }
+    .sparkle { position: fixed; color: #e7a5b5; opacity: .55; pointer-events: none; z-index: 0; animation: float 7s ease-in-out infinite; }
+    .s1 { top: 12%; left: 8%; font-size: 24px; } .s2 { top: 22%; right: 9%; font-size: 18px; animation-delay: -2s; }
+    .s3 { bottom: 14%; left: 12%; font-size: 20px; animation-delay: -4s; } .s4 { bottom: 22%; right: 8%; font-size: 27px; animation-delay: -1s; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(12deg); } }
+    main { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 34px 18px; }
+    .card {
+      width: min(100%, 620px); position: relative; text-align: center;
+      padding: clamp(34px, 7vw, 64px) clamp(22px, 7vw, 66px) 44px;
+      border: 1px solid rgba(232,154,170,.45); border-radius: 30px;
+      background: rgba(255,250,248,.82); backdrop-filter: blur(12px);
+      box-shadow: 0 24px 80px rgba(173,103,123,.13), inset 0 0 0 7px rgba(255,255,255,.55);
+    }
+    .topline { color: #c27b8d; font-size: 11px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; }
+    .bow { font-size: 42px; line-height: 1.3; margin: 12px 0 5px; filter: drop-shadow(0 5px 8px #e9b5c1); }
+    h1 { margin: 4px 0 12px; color: var(--deep); font: 600 clamp(43px, 9vw, 66px)/.98 "Cormorant Garamond", Georgia, serif; }
+    .subtitle { max-width: 410px; margin: 0 auto; color: #92717a; font-size: 14px; line-height: 1.85; }
+    .divider { display: flex; align-items: center; gap: 13px; margin: 27px 0 23px; color: #d99baa; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+    .question { margin: 0 0 24px; color: #875565; font: 600 clamp(25px, 5vw, 34px)/1.15 "Cormorant Garamond", Georgia, serif; }
+    .buttons { min-height: 62px; display: flex; justify-content: center; align-items: center; gap: 15px; position: relative; }
+    button { border: 0; border-radius: 999px; padding: 15px 27px; font: 700 13px Manrope, sans-serif; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+    #yes { color: white; background: linear-gradient(135deg, #e9a0b1, #ce718b); box-shadow: 0 9px 22px rgba(206,113,139,.28); }
+    #yes:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 13px 27px rgba(206,113,139,.35); }
+    #no { color: #a56b7b; background: #fff; border: 1px solid #f0d3dc; box-shadow: 0 5px 14px rgba(173,103,123,.08); position: relative; }
+    #no.running { position: fixed; z-index: 10; }
+    .hint { margin: 19px 0 0; color: #bd929d; font-size: 11px; letter-spacing: .04em; }
+    .footer { margin-top: 35px; color: #c28c99; font: italic 17px "Cormorant Garamond", Georgia, serif; }
+    .heart { display: inline-block; color: #dc8da1; animation: pulse 1.7s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.25); } }
+
+    /* ЭКРАН ВЫБОРА */
+    .choice-screen {
+      display: none; position: fixed; inset: 0; z-index: 20;
+      place-items: center; padding: 22px; overflow-y: auto;
+      background: rgba(255,240,244,.92); backdrop-filter: blur(12px);
+    }
+    .choice-screen.show { display: grid; animation: appear .35s ease; }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+    .choice-card {
+      width: min(100%, 540px); padding: 34px 28px 30px; border-radius: 28px;
+      text-align: left; background: #fffaf8; border: 1px solid #f0d2dc;
+      box-shadow: 0 20px 70px rgba(173,103,123,.22);
+    }
+    .choice-card .big-heart { font-size: 52px; text-align: center; }
+    .choice-card h2 { margin: 6px 0 8px; color: var(--deep); font: 600 40px "Cormorant Garamond", Georgia, serif; text-align: center; }
+    .choice-card .greeting { color: #8d6c76; line-height: 1.7; font-size: 13.5px; text-align: center; margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+      color: #b56f82; margin-bottom: 6px; text-transform: uppercase;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px 15px; border-radius: 14px;
+      border: 1px solid #f0d3dc; background: #fff; color: var(--ink);
+      font: 500 14px Manrope, sans-serif; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: #e89aaa; box-shadow: 0 0 0 3px rgba(232,154,170,.18);
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+
+    .confirm-btn {
+      width: 100%; margin-top: 6px; padding: 15px 20px;
+      background: linear-gradient(135deg, #e9a0b1, #ce718b); color: #fff;
+      font-size: 14px; box-shadow: 0 9px 22px rgba(206,113,139,.28);
+    }
+    .confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 13px 27px rgba(206,113,139,.35); }
+    .confirm-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* ЭКРАН ИТОГА */
+    .result-screen {
+      display: none; position: fixed; inset: 0; z-index: 25;
+      place-items: center; padding: 22px; overflow-y: auto;
+      background: rgba(255,240,244,.92); backdrop-filter: blur(12px);
+    }
+    .result-screen.show { display: grid; animation: appear .35s ease; }
+    .result-card {
+      width: min(100%, 540px); padding: 36px 28px 30px; border-radius: 28px;
+      text-align: left; background: #fffaf8; border: 1px solid #f0d2dc;
+      box-shadow: 0 20px 70px rgba(173,103,123,.22);
+    }
+    .result-card h2 { margin: 0 0 6px; color: var(--deep); font: 600 40px "Cormorant Garamond", Georgia, serif; text-align: center; }
+    .result-card .greeting { color: #8d6c76; line-height: 1.7; font-size: 13.5px; text-align: center; margin-bottom: 20px; }
+
+    .details {
+      background: #fff5f7; border-radius: 20px; padding: 20px 22px;
+      margin: 16px 0 18px; border: 1px solid #f5dce3;
+    }
+    .detail-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      margin-bottom: 18px; font-size: 14px; color: #694752;
+    }
+    .detail-row:last-child { margin-bottom: 0; }
+    .detail-icon { font-size: 22px; line-height: 1.2; flex-shrink: 0; width: 30px; text-align: center; }
+    .detail-text strong { display: block; font-size: 12px; letter-spacing: .04em; color: #b56f82; font-weight: 700; margin-bottom: 3px; text-transform: uppercase; }
+    .detail-text span { font-size: 15px; font-weight: 500; color: #694752; white-space: pre-wrap; word-break: break-word; }
+    .detail-text small { display: block; font-size: 12px; color: #a57e8a; margin-top: 2px; }
+
+    .action-buttons {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 18px 0 10px;
+    }
+    .action-buttons button, .action-buttons a {
+      flex: 1 1 auto; min-width: 160px; text-align: center;
+      padding: 13px 18px; border-radius: 999px; font: 700 13px Manrope, sans-serif;
+      border: none; cursor: pointer; transition: .2s; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-route { background: linear-gradient(135deg, #e9a0b1, #ce718b); color: white; box-shadow: 0 6px 16px rgba(206,113,139,.25); }
+    .btn-route:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(206,113,139,.3); }
+    .btn-calendar { background: #fff; color: #a56b7b; border: 1px solid #f0d3dc; box-shadow: 0 4px 10px rgba(173,103,123,.06); }
+    .btn-calendar:hover { background: #fff5f7; transform: translateY(-2px); }
+    .close-btn {
+      background: transparent; color: #b56f82; font-weight: 600;
+      padding: 12px 20px; border: 1px solid #f0d3dc; border-radius: 999px;
+      width: 100%; margin-top: 8px; font-size: 13px;
+    }
+    .close-btn:hover { background: #fff0f3; }
+
+    .petal { position: fixed; top: -30px; z-index: 30; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(620deg); opacity: .15; } }
+
+    /* АДМИН-ПАНЕЛЬ */
+    .admin-toggle {
+      position: fixed; bottom: 14px; left: 14px; z-index: 40;
+      background: rgba(255,255,255,.85); border: 1px solid #f0d3dc;
+      border-radius: 50%; width: 44px; height: 44px; font-size: 18px;
+      display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(173,103,123,.18);
+      backdrop-filter: blur(6px); transition: .2s; color: #b56f82;
+    }
+    .admin-toggle:hover { transform: scale(1.08); background: #fff; }
+    .admin-panel {
+      display: none; position: fixed; bottom: 68px; left: 14px; z-index: 40;
+      width: min(90vw, 400px); background: #fffaf8; border: 1px solid #f0d2dc;
+      border-radius: 18px; padding: 18px 20px; box-shadow: 0 18px 50px rgba(173,103,123,.25);
+      font-size: 13px; color: var(--ink); animation: appear .25s ease;
+    }
+    .admin-panel.show { display: block; }
+    .admin-panel h4 { margin: 0 0 10px; color: var(--deep); font: 600 18px "Cormorant Garamond", Georgia, serif; }
+    .admin-panel pre {
+      background: #fff0f3; border-radius: 10px; padding: 10px 12px;
+      font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      margin: 0 0 10px; max-height: 260px; overflow: auto;
+      border: 1px solid #f5dce3;
+    }
+    .admin-panel .admin-empty { color: #a57e8a; font-style: italic; }
+    .admin-panel .admin-actions { display: flex; gap: 8px; }
+    .admin-panel .admin-actions button {
+      flex: 1; padding: 9px 12px; border-radius: 10px; font-size: 12px;
+      border: 1px solid #f0d3dc; background: #fff; color: #b56f82;
+    }
+    .admin-panel .admin-actions button:hover { background: #fff0f3; }
+
+    @media (max-width: 430px) {
+      .card { border-radius: 24px; }
+      .buttons { gap: 10px; }
+      button { padding: 14px 21px; }
+      .choice-card, .result-card { padding: 28px 20px; }
+      .detail-row { gap: 10px; }
+      .form-row { flex-direction: column; gap: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <span class="sparkle s1">✧</span><span class="sparkle s2">♡</span>
+  <span class="sparkle s3">✿</span><span class="sparkle s4">✧</span>
+
+  <main>
+    <section class="card" aria-label="Приглашение на свидание">
+      <div class="topline">a little invitation</div>
+      <div class="bow" aria-hidden="true">🎀</div>
+      <h1>Ассаламу Алейкум,<br>родная моя Нигора!</h1>
+      <p class="subtitle">У меня есть одна маленькая идея…<br>И мне очень хочется разделить этот момент именно с тобой.</p>
+      <div class="divider"><span>♡</span></div>
+      <p class="question">Пойдёшь со мной на свидание?</p>
+      <div class="buttons" id="buttonArea">
+        <button id="yes" type="button">Да, с удовольствием ♡</button>
+        <button id="no" type="button" aria-label="Нет">Нет 🙈</button>
+      </div>
+      
+      <div class="footer">с нетерпением жду <span class="heart">♥</span></div>
+    </section>
+  </main>
+
+  <!-- ЭКРАН ВЫБОРА -->
+  <section class="choice-screen" id="choiceScreen" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+    <div class="choice-card">
+      <div class="big-heart">💗</div>
+      <h2 id="choiceTitle">Твой выбор!</h2>
+      <p class="greeting">Урааааа! Теперь выбери, когда и где нам встретиться —<br>и я всё устрою. ✨</p>
+
+      <form id="choiceForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateInput">📅 Дата</label>
+            <input type="date" id="dateInput" name="date" required>
+          </div>
+          <div class="form-group">
+            <label for="timeInput">⏰ Время</label>
+            <input type="time" id="timeInput" name="time" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="placeInput">📍 Место встречи</label>
+          <input type="text" id="placeInput" name="place" placeholder="Например: Кафе Safia" required>
+        </div>
+
+        <div class="form-group">
+          <label for="addressInput">🏠 Адрес (для маршрута)</label>
+          <input type="text" id="addressInput" name="address" placeholder="Например: Эски шахар" required>
+        </div>
+
+        <div class="form-group">
+          <label for="messageInput">💌 Послание для него (необязательно)</label>
+          <textarea id="messageInput" name="message" placeholder="Что-нибудь милое…"></textarea>
+        </div>
+
+        <button type="submit" class="confirm-btn">Подтвердить выбор ♡</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ЭКРАН ИТОГА -->
+  <section class="result-screen" id="resultScreen" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-card">
+      <div class="big-heart" style="text-align:center; font-size:52px;">💗</div>
+      <h2 id="resultTitle">Договорились!)</h2>
+      <p class="greeting">Твой выбор сохранён. Я уже предвкушаю нашу встречу! ✨</p>
+
+      <div class="details">
+        <div class="detail-row">
+          <div class="detail-icon">📅</div>
+          <div class="detail-text">
+            <strong>Дата и время</strong>
+            <span id="resDateTime">—</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-icon">📍</div>
+          <div class="detail-text">
+            <strong>Место встречи</strong>
+            <span id="resPlace">—</span>
+            <small id="resAddress">—</small>
+          </div>
+        </div>
+        <div class="detail-row" id="resMessageRow">
+          <div class="detail-icon">💌</div>
+          <div class="detail-text">
+            <strong>Твоё послание</strong>
+            <span id="resMessage">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <a class="btn-route" id="routeBtn" href="#" target="_blank" rel="noopener">🗺️ Построить маршрут</a>
+        <button class="btn-calendar" id="addCalendarBtn" type="button">📆 Добавить в календарь</button>
+      </div>
+
+      <button class="close-btn" id="closeResult" type="button">Жду нашей встречи ♡</button>
+    </div>
+  </section>
+
+  <!-- АДМИН-ПАНЕЛЬ -->
+  <button class="admin-toggle" id="adminToggle" type="button" title="Посмотреть сохранённый выбор">️</button>
+  <div class="admin-panel" id="adminPanel">
+    <h4>Её выбор ♡</h4>
+    <div id="adminContent"><span class="admin-empty">Пока ничего не сохранено.</span></div>
+    <div class="admin-actions">
+      <button type="button" id="refreshAdmin">Обновить</button>
+      <button type="button" id="clearAdmin">Очистить</button>
+    </div>
+  </div>
+
+  <script>
+    const noButton = document.getElementById('no');
+    const yesButton = document.getElementById('yes');
+    const choiceScreen = document.getElementById('choiceScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const choiceForm = document.getElementById('choiceForm');
+    const closeResult = document.getElementById('closeResult');
+    const addCalendarBtn = document.getElementById('addCalendarBtn');
+    const routeBtn = document.getElementById('routeBtn');
+
+    const STORAGE_KEY = 'dateInvitationChoice';
+
+    /* СОХРАНЕНИЕ ВСЕГО ВЫБОРА, ВКЛЮЧАЯ ПОСЛАНИЕ */
+    function saveChoice(data) {
+      const record = {
+        date: data.date,
+        time: data.time,
+        place: data.place,
+        address: data.address,
+        message: data.message || '',   // послание сохраняется всегда
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      console.log('✅ Сохранено (с посланием):', record);
+      window.__lastChoice = record;
+      refreshAdmin();
+    }
+
+    function loadChoice() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    /* КНОПКА "НЕТ" УБЕГАЕТ */
+    function runAway() {
+      const margin = 16;
+      const maxX = Math.max(margin, window.innerWidth - noButton.offsetWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - noButton.offsetHeight - margin);
+      const x = margin + Math.random() * (maxX - margin);
+      const y = margin + Math.random() * (maxY - margin);
+      noButton.classList.add('running');
+      noButton.style.left = `${x}px`;
+      noButton.style.top = `${y}px`;
+    }
+    noButton.addEventListener('pointerenter', runAway);
+    noButton.addEventListener('touchstart', (e) => { e.preventDefault(); runAway(); }, { passive: false });
+    noButton.addEventListener('click', runAway);
+    window.addEventListener('resize', () => {
+      if (noButton.classList.contains('running')) runAway();
+    });
+
+    /* ЛЕПЕСТКИ */
+    function petals() {
+      const symbols = ['♡', '♥', '✿', '✧'];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('span');
+        el.className = 'petal';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.fontSize = `${14 + Math.random() * 18}px`;
+        el.style.color = ['#d9879d', '#e9a9b8', '#c77b91'][Math.floor(Math.random() * 3)];
+        el.style.animationDuration = `${3 + Math.random() * 4}s`;
+        el.style.animationDelay = `${Math.random() * .8}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 8500);
+      }
+    }
+
+    /* "ДА" → ОТКРЫВАЕМ ФОРМУ */
+    yesButton.addEventListener('click', () => {
+      noButton.classList.remove('running');
+      noButton.style.left = '';
+      noButton.style.top = '';
+      choiceScreen.classList.add('show');
+      petals();
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById('dateInput').value = tomorrow.toISOString().slice(0, 10);
+      document.getElementById('timeInput').value = '19:00';
+      document.getElementById('placeInput').value = 'Кафе «Розовый сад»';
+      document.getElementById('addressInput').value = 'ул. Пушкина, 12, Москва';
+      document.getElementById('messageInput').value = '';
+      setTimeout(() => document.getElementById('dateInput').focus(), 200);
+    });
+
+    /* ПОДТВЕРЖДЕНИЕ — сохраняем и показываем итог */
+    choiceForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        date: document.getElementById('dateInput').value,
+        time: document.getElementById('timeInput').value,
+        place: document.getElementById('placeInput').value.trim(),
+        address: document.getElementById('addressInput').value.trim(),
+        message: document.getElementById('messageInput').value.trim(),
+      };
+      if (!data.date || !data.time || !data.place || !data.address) return;
+
+      saveChoice(data);          // ← послание уходит в localStorage
+      showResult(data);          // ← и на экран результата
+      choiceScreen.classList.remove('show');
+      petals();
+    });
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '—';
+      const d = new Date(isoDate + 'T00:00:00');
+      const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+      const days = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} (${days[d.getDay()]})`;
+    }
+
+    function showResult(data) {
+      document.getElementById('resDateTime').textContent = `${formatDate(data.date)} · ${data.time}`;
+      document.getElementById('resPlace').textContent = data.place;
+      document.getElementById('resAddress').textContent = data.address;
+
+      const msgRow = document.getElementById('resMessageRow');
+      if (data.message) {
+        document.getElementById('resMessage').textContent = data.message;
+        msgRow.style.display = 'flex';
+      } else {
+        document.getElementById('resMessage').textContent = '—';
+        msgRow.style.display = 'flex';
+      }
+
+      routeBtn.href = `https://yandex.ru/maps/?text=${encodeURIComponent(data.address)}`;
+      resultScreen.classList.add('show');
+    }
+
+    /* ДОБАВЛЕНИЕ В КАЛЕНДАРЬ */
+    addCalendarBtn.addEventListener('click', () => {
+      const saved = loadChoice();
+      if (!saved) return;
+      const startDate = new Date(saved.date + 'T' + saved.time + ':00');
+      const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+      const dtStart = saved.date.replace(/-/g, '') + 'T' + saved.time.replace(':', '') + '00';
+      const dtEnd = endDate.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const dtStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const icsContent = [
+        'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Date Invitation//RU',
+        'BEGIN:VEVENT',`UID:${Date.now()}@dateinvitation`,`DTSTAMP:${dtStamp}`,
+        `DTSTART:${dtStart}`,`DTEND:${dtEnd}`,'SUMMARY:Свидание ♡',
+        `DESCRIPTION:${saved.message || 'Наша встреча'}`,
+        `LOCATION:${saved.place}, ${saved.address}`,
+        'END:VEVENT','END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'date_invitation.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+      addCalendarBtn.textContent = '✅ Событие скачано!';
+      setTimeout(() => { addCalendarBtn.textContent = '📆 Добавить в календарь'; }, 2500);
+    });
+
+    /* ЗАКРЫТИЕ */
+    closeResult.addEventListener('click', () => resultScreen.classList.remove('show'));
+    resultScreen.addEventListener('click', (e) => {
+      if (e.target === resultScreen) resultScreen.classList.remove('show');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        resultScreen.classList.remove('show');
+        choiceScreen.classList.remove('show');
+      }
+    });
+
+    /* АДМИН-ПАНЕЛЬ — показывает ВСЁ, включая послание */
+    const adminToggle = document.getElementById('adminToggle');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminContent = document.getElementById('adminContent');
+
+    adminToggle.addEventListener('click', () => {
+      adminPanel.classList.toggle('show');
+      if (adminPanel.classList.contains('show')) refreshAdmin();
+    });
+
+    function refreshAdmin() {
+      const saved = loadChoice();
+      if (!saved) {
+        adminContent.innerHTML = '<span class="admin-empty">Пока ничего не сохранено.</span>';
+        return;
+      }
+      const messageText = saved.message ? saved.message : '— (не оставила)';
+      const lines = [
+        '━━━━━━━━━━━━━━━━━━━━',
+        `📅 Дата:     ${formatDate(saved.date)}`,
+        `⏰ Время:    ${saved.time}`,
+        `📍 Место:    ${saved.place}`,
+        `🏠 Адрес:    ${saved.address}`,
+        '━━━━━━━━━━━━━━━━━━━━',
+        `💌 ПОСЛАНИЕ:`,
+        `${messageText}`,
+        '━━━━━━━━━━━━━━━━━━━━',
+        `🕒 Сохранено: ${new Date(saved.savedAt).toLocaleString('ru-RU')}`,
+      ];
+      adminContent.innerHTML = `<pre>${escapeHtml(lines.join('\n'))}</pre>`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    document.getElementById('refreshAdmin').addEventListener('click', refreshAdmin);
+    document.getElementById('clearAdmin').addEventListener('click', () => {
+      if (confirm('Очистить сохранённый выбор?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        refreshAdmin();
+      }
+    });
+
+    refreshAdmin();
+    console.log('💡 Админ-панель: нажми на 👁️ слева внизу. Или в консоли: localStorage.getItem("dateInvitationChoice")');
+  </script>
+</body>
+</html>
